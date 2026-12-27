@@ -1,20 +1,34 @@
 def calculate_allocations(total_investment):
-    allocation_percentages = {}
     while True:
-        ticker = str(input("Enter stock or type 'done': ")).upper()
-        if ticker == "DONE":
-            break
-        percent = float(input(f"Enter allocation percentage for {ticker}: "))
-        if not 0 < percent <= 100:
-            print("Invalid percentage. Please enter a number between 1 and 100.")
-            continue
-        else:
+        allocation_percentages = {}
+
+        # Get stock allocation percentages from user
+        while True:
+            ticker = input("Enter stock or type 'done': ").strip().upper()
+            if ticker == "DONE":
+                break
+            if ticker in allocation_percentages:
+                print(f"Allocation for {ticker} already entered. Please enter a different stock.")
+                continue
+
+            try:
+                percent = float(input(f"Enter allocation percentage for {ticker}: "))
+            except ValueError:
+                print("Invalid input. Please enter a number.")
+                continue
+
+            if percent < 0 or percent > 100:
+                print("Allocation percentage must be between 0 and 100.")
+                continue
+
             allocation_percentages[ticker] = percent
 
-    # Validate that the total allocation percentages equal 100%
-    if round(sum(allocation_percentages.values())) != 100:
-        print("Error: Total allocation percentages must equal 100%. Please re-enter allocations.")
-        return calculate_allocations(total_investment)
+        # Check that the total allocation percentages equal 100%
+        if round(sum(allocation_percentages.values()), 4) == 100:
+            break
+        else:
+            print("Error: Total allocation percentages must equal 100%. Please re-enter allocations.")
+
 
     # Calculate allocation amounts based on percentages
     allocation_amounts = {}
@@ -24,7 +38,18 @@ def calculate_allocations(total_investment):
     return allocation_amounts
 
 # Ask for total investment
-total_investment = float(input("Enter total investment amount: $"))
+while True:
+    try:
+        total_investment = float(input("Enter total investment amount: $"))
+    except ValueError:
+        print("Invalid input. Please enter a number.")
+        continue
+
+    if total_investment <= 0:
+        print("Investment amount must be greater than zero. Please try again.")
+        continue
+
+    break
 
 #Calculate allocations
 results = calculate_allocations(total_investment)
